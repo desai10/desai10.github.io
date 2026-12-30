@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which card should I use?</title>
+<meta name="claude:search" content="A Singapore credit card selector. Enter a purchase, its merchant category code (MCC), payment channel and currency, and it recommends which of six cards to use (UOB One, Trust Link, Trust Freedom Miles, HSBC Revolution, Citi PremierMiles, Mari). Tracks monthly UOB and Trust targets and keeps a table of merchant MCCs. Clean light and dark layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef1f0; --surface:#ffffff; --ink:#14211f; --muted:#5a6b68; --line:#cdd6d3;
+  --ok:#0e7a5f; --okbg:#dcf1e9; --no:#a3281f; --nobg:#f8e0dd; --warn:#8a5a00; --warnbg:#fbefd0;
+  --focus:#0b3a8c;
+  --uob:#0b3a8c; --trust:#0e8f86; --hsbc:#c8102e; --citi:#1b4f9c; --mari:#6b3fa0; --freedom:#14766e;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Instrument Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1816; --surface:#17231f; --ink:#e7efec; --muted:#9bb0aa; --line:#2c3d38;
+    --ok:#6fd3b3; --okbg:#173b30; --no:#f0a29b; --nobg:#3d1f1c; --warn:#f0c46a; --warnbg:#3a2e10; --focus:#8fb4ff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1816; --surface:#17231f; --ink:#e7efec; --muted:#9bb0aa; --line:#2c3d38;
+  --ok:#6fd3b3; --okbg:#173b30; --no:#f0a29b; --nobg:#3d1f1c; --warn:#f0c46a; --warnbg:#3a2e10; --focus:#8fb4ff;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 clamp(1.7rem,4vw,2.4rem)/1.1 var(--head);margin:8px 0 4px;letter-spacing:-.01em}
+h2{font:700 1.15rem/1.2 var(--head);margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.sticky{position:sticky;top:16px}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px}
+.panel+.panel{margin-top:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin:0 0 4px}
+.field{margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=number],select{width:100%;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.92rem}
+.check input{margin-top:4px}
+.btn{padding:9px 14px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:.84rem;color:var(--muted);margin:4px 0 0}
+.pick{border-left:10px solid var(--accent,var(--ink));padding-left:14px}
+.pick .name{font:700 clamp(1.6rem,4vw,2.2rem)/1.1 var(--head);margin:0 0 4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:.8rem;font-weight:600;margin:0 6px 6px 0}
+.badge.prov{background:var(--warnbg);color:var(--warn)}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.reason{margin:8px 0 0}
+.notes{margin:12px 0 0;padding:0;list-style:none}
+.notes li{padding:8px 10px;border-radius:4px;background:var(--warnbg);color:var(--warn);font-size:.9rem;margin-top:6px}
+.notes li.info{background:var(--bg);color:var(--muted)}
+.tbl{overflow-x:auto;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.s{white-space:nowrap;font-weight:600}
+.s.ok{color:var(--ok)}.s.no{color:var(--no)}.s.warn{color:var(--warn)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.meters{display:grid;gap:12px}
+.meter .top{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.merchants{margin:8px 0 0;padding:0;list-style:none;font-size:.9rem}
+.merchants li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.merchants button{background:none;border:0;color:var(--no);cursor:pointer;font-size:.85rem}
+details summary{cursor:pointer;font-weight:600}
+.toast{min-height:1.4em;font-size:.9rem;color:var(--ok);margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Which card should I use?</h1>
+  <p class="sub">Describe the purchase and get a card, based on each issuer’s published MCC rules and your monthly targets. Anything with an assumed MCC is marked provisional.</p>
+
+  <div class="grid">
+    <div>
+      <section class="panel" aria-labelledby="tx">
+        <h2 id="tx">The purchase</h2>
+        <div class="field">
+          <label for="cat">What is it?</label>
+          <select id="cat"></select>
+        </div>
+        <div class="field">
+          <label for="merchant">Merchant name (optional)</label>
+          <input type="text" id="merchant" list="mlist" autocomplete="off" placeholder="e.g. Mustafa">
+          <datalist id="mlist"></datalist>
+          <p class="hint" id="mhint">Saved merchants fill in their MCC automatically.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="mcc">MCC</label>
+            <input type="number" id="mcc" inputmode="numeric" min="0" max="9999">
+          </div>
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+          </div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="confirmed"> <span>This MCC is confirmed from a posted transaction</span></label>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="channel">How will you pay?</label>
+            <select id="channel">
+              <option value="contactless">Contactless card</option>
+              <option value="wallet">Mobile wallet</option>
+              <option value="online">Online</option>
+              <option value="physical">Chip or swipe</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ccy">Currency</label>
+            <select id="ccy"><option value="local">SGD</option><option value="foreign">Foreign currency</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ttype">Transaction type</label>
+          <select id="ttype">
+            <option value="purchase">Direct purchase</option>
+            <option value="bill">Bill payment</option>
+            <option value="topup">Wallet or prepaid top-up</option>
+          </select>
+        </div>
+        <div class="btns">
+          <button class="btn alt" id="saveM" type="button">Save MCC for this merchant</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="ct">
+        <h2 id="ct">This month’s progress</h2>
+        <div class="meters" id="meters"></div>
+        <div class="row" style="margin-top:14px">
+          <div class="field"><label for="uobSpend">UOB One qualifying spend (S$)</label><input type="number" id="uobSpend" min="0" step="0.01"></div>
+          <div class="field"><label for="uobTx">UOB One qualifying transactions</label><input type="number" id="uobTx" min="0" step="1"></div>
+        </div>
+        <div class="field"><label for="trustSpend">Trust Link eligible non-FairPrice spend (S$)</label><input type="number" id="trustSpend" min="0" step="0.01"></div>
+        <div class="btns">
+          <button class="btn" id="logIt" type="button">Log this purchase to the recommended card</button>
+          <button class="btn alt" id="reset" type="button">Reset for new month</button>
+        </div>
+        <p class="hint">UOB One counts per statement month, not calendar month. Reset when your statement period rolls over.</p>
+      </section>
+    </div>
+
+    <div class="sticky">
+      <section class="panel" aria-labelledby="rs" aria-live="polite">
+        <h2 id="rs">Recommendation</h2>
+        <div id="result"></div>
+      </section>
+      <section class="panel" aria-labelledby="el">
+        <h2 id="el">Every card for this MCC</h2>
+        <div class="tbl"><table id="elig"></table></div>
+        <p class="hint">“Not excluded” means the MCC isn’t on the issuer’s published exclusion list. Merchant descriptors and other terms may still apply.</p>
+      </section>
+      <section class="panel">
+        <details>
+          <summary>Saved merchant MCCs</summary>
+          <ul class="merchants" id="mtable"></ul>
+          <p class="hint" id="mempty">None yet. After a purchase posts, enter its MCC above and save it.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ---------- Data ---------- */
+var CARDS={
+  uob:{name:"UOB One",c:"var(--uob)"},
+  trustlink:{name:"Trust Link",c:"var(--trust)"},
+  freedom:{name:"Trust Freedom Miles",c:"var(--freedom)"},
+  hsbc:{name:"HSBC Revolution",c:"var(--hsbc)"},
+  citi:{name:"Citi PremierMiles",c:"var(--citi)"},
+  mari:{name:"Mari Credit Card",c:"var(--mari)"}
+};
+var GOV=[9211,9222,9223,9311,9399,9402,9405],EDU=[8211,8220,8241,8244,8249,8299],CHAR=[8398],POL=[8651],REL=[8661];
+function lst(a,b){return a.concat(b||[])}
+var EXCL={
+  uob:lst([4829,5199,5960,5965,5993,6012,6050,6051,6211,6300,6513,6529,6530,6534,6540,7349,7511,7523,7995,8062],lst(GOV,lst(EDU,CHAR))),
+  trustlink:lst([4900,6513,7349,4829,5960,6010,6011,6012,6051,6211,6300,6540,7995,7399],lst(GOV,lst(EDU,lst(CHAR,lst(POL,REL))))),
+  freedom:lst([4900,6513,7349,4829,5960,6010,6011,6012,6051,6211,6300,6540,7995],lst(GOV,lst(EDU,lst(CHAR,lst(POL,REL))))),
+  mari:lst([4784,4829,4900,5047,5199,5960,6010,6011,6012,6050,6051,6211,6300,6513,6529,6530,6534,6540,7349,7379,7511,7523,7995],lst(GOV,lst(EDU,CHAR))),
+  citi:lst([4900,4829,6540,6300,6012,6051,7995],lst(GOV,EDU))
+};
+/* HSBC bonus uses an eligible list. Only MCCs the source named are treated as known. */
+var HSBC_YES=[4121,5812,4511,7011];
+var HSBC_NO=[5411,5499,4900];
+function hsbcYes(m){return HSBC_YES.indexOf(m)>-1||(m>=3000&&m<=3299)||(m>=3500&&m<=3999)}
+var CATS={
+  fairprice:{label:"FairPrice (FairPrice Group)",mcc:5411,fpg:true,fixed:"trustlink"},
+  grocery:{label:"Other grocery (Mustafa, Kalam Mart, Kiasu Mart, Leo Mart)",mcc:5411},
+  simplygo:{label:"Bus or MRT, direct SimplyGo",mcc:4111,fixed:"uob"},
+  sp:{label:"SP Group",mcc:4900,fixed:"uob"},
+  dining:{label:"Dining",mcc:5812},
+  taxi:{label:"Taxi",mcc:4121},
+  flight:{label:"Flights",mcc:4511},
+  hotel:{label:"Hotels",mcc:7011},
+  telco:{label:"Singtel or telco top-up",mcc:4814,type:"topup"},
+  sub:{label:"Broadband or subscription",mcc:4899,type:"bill"},
+  other:{label:"Something else (enter the MCC)",mcc:""}
+};
+var UOB_SPEND=600,UOB_TX=10,TRUST_TARGET=550;
+
+/* ---------- State ---------- */
+var S={uobSpend:0,uobTx:0,trustSpend:0,merchants:{}};
+function load(){try{var r=localStorage.getItem("cardpicker");if(r){var o=JSON.parse(r);for(var k in o)S[k]=o[k]}}catch(e){}}
+function save(){try{localStorage.setItem("cardpicker",JSON.stringify(S))}catch(e){}}
+load();
+
+var $=function(i){return document.getElementById(i)};
+var catSel=$("cat");
+Object.keys(CATS).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=CATS[k].label;catSel.appendChild(o)});
+
+/* ---------- Rules ---------- */
+function inList(a,m){return a.indexOf(m)>-1}
+function eligibility(card,mcc,channel){
+  if(card==="hsbc"){
+    if(mcc==="")return{s:"warn",t:"Unknown MCC",why:"Enter an MCC."};
+    if(inList(HSBC_NO,mcc))return{s:"no",t:"Not eligible",why:"MCC "+mcc+" isn’t on HSBC’s bonus list."};
+    if(!hsbcYes(mcc))return{s:"warn",t:"Unverified",why:"Not a bonus MCC I know of. Check HSBC’s list."};
+    if(channel==="physical")return{s:"no",t:"Wrong channel",why:"Bonus needs an online or contactless payment."};
+    return{s:"ok",t:"Bonus eligible",why:"Eligible MCC and qualifying channel."};
+  }
+  if(mcc==="")return{s:"warn",t:"Unknown MCC",why:"Enter an MCC."};
+  if(inList(EXCL[card],mcc))return{s:"no",t:"Excluded",why:"MCC "+mcc+" is on the exclusion list."};
+  return{s:"ok",t:"Not excluded",why:"Not on the published exclusion list."};
+}
+
+function read(){
+  var cat=CATS[catSel.value];
+  var mccRaw=$("mcc").value.trim();
+  return{
+    catKey:catSel.value,cat:cat,
+    mcc:mccRaw===""?"":parseInt(mccRaw,10),
+    amount:parseFloat($("amount").value)||0,
+    channel:$("channel").value,
+    foreign:$("ccy").value==="foreign",
+    ttype:$("ttype").value,
+    confirmed:$("confirmed").checked,
+    merchant:$("merchant").value.trim()
+  };
+}
+
+function recommend(t){
+  var E={};Object.keys(CARDS).forEach(function(k){E[k]=eligibility(k,t.mcc,t.channel)});
+  var ok=function(k){return E[k].s==="ok"};
+  var pick=null,reason="",notes=[];
+  var uobShort=S.uobSpend<UOB_SPEND||S.uobTx<UOB_TX;
+  var trustShort=S.trustSpend<TRUST_TARGET;
+
+  if(t.ttype==="topup"){notes.push({w:1,t:"Top-ups and prepaid loads are excluded by several issuers. Don’t assume rewards. Check the exact transaction type before relying on this."})}
+  if(t.ttype==="bill"){notes.push({w:0,t:"Bill payments follow the biller’s MCC. A recurring online payment isn’t automatically eligible for HSBC bonus points."})}
+
+  if(t.foreign&&ok("freedom")){pick="freedom";reason="Foreign-currency spend goes on Trust Freedom Miles, which earns 1.3 miles per S$1 when eligible."}
+  else if(t.cat.fpg&&ok("trustlink")){pick="trustlink";reason="FairPrice Group spend earns Linkpoints on Trust Link. It doesn’t count toward the S$"+TRUST_TARGET+" non-FairPrice target."}
+  else if(t.cat.fixed==="uob"&&t.ttype!=="topup"&&ok("uob")){pick="uob";reason=t.catKey==="sp"?"SP Group is a fixed UOB One assignment. Trust Link, Trust Freedom, HSBC and Mari all exclude MCC 4900.":"Direct SimplyGo bus and MRT payments are a fixed UOB One assignment."}
+  else if(uobShort&&ok("uob")){pick="uob";reason="UOB One still needs "+(S.uobSpend<UOB_SPEND?"S$"+(UOB_SPEND-S.uobSpend).toFixed(2)+" more spend":"")+(S.uobSpend<UOB_SPEND&&S.uobTx<UOB_TX?" and ":"")+(S.uobTx<UOB_TX?(UOB_TX-S.uobTx)+" more transactions":"")+" this statement month."}
+  else if(!t.cat.fpg&&trustShort&&ok("trustlink")){pick="trustlink";reason="Trust Link still needs S$"+(TRUST_TARGET-S.trustSpend).toFixed(2)+" more eligible non-FairPrice spend."}
+  else if(ok("hsbc")){pick="hsbc";reason="Your quotas are covered, and this MCC and channel qualify for HSBC Revolution bonus points."}
+  else{
+    var order=["freedom","citi","mari"];
+    for(var i=0;i<order.length;i++){if(ok(order[i])){pick=order[i];break}}
+    if(pick==="freedom")reason="Nothing needs topping up, so Trust Freedom Miles gives the best base rate (1.3 miles per S$1).";
+    else if(pick==="citi")reason="Trust Freedom Miles excludes this MCC, so Citi PremierMiles earns general miles.";
+    else if(pick==="mari")reason="Other cards exclude this MCC, so Mari is the remaining option.";
+  }
+  if(t.cat.fixed==="uob"&&t.ttype==="topup")notes.push({w:0,t:"A direct SimplyGo bus or MRT payment goes to UOB One. A transit-wallet top-up is a different transaction."});
+  if(pick==="uob"&&t.mcc===5411)notes.push({w:0,i:1,t:"UOB’s grocery bonus on MCC 5411 applies at the S$1,000 and S$2,000 monthly tiers, not the S$600 tier."});
+
+  var prov=(t.mcc===""||!t.confirmed);
+  if(prov)notes.unshift({w:1,t:t.mcc===""?"No MCC entered, so this can’t be checked.":"MCC "+t.mcc+" is assumed, not confirmed. Treat this recommendation as provisional until a posted transaction shows the real MCC."});
+  return{pick:pick,reason:reason,notes:notes,E:E,prov:prov};
+}
+
+/* ---------- Render ---------- */
+var last=null;
+function render(){
+  var t=read(),r=recommend(t);last={t:t,r:r};
+  var h="";
+  if(r.pick){
+    var c=CARDS[r.pick];
+    h+='<div class="pick" style="--accent:'+c.c+'"><p class="name">'+c.name+'</p>';
+    h+=r.prov?'<span class="badge prov">Provisional</span>':'<span class="badge ok">MCC confirmed</span>';
+    h+='<p class="reason">'+r.reason+'</p></div>';
+  }else{
+    h+='<div class="pick"><p class="name">No card earns rewards here</p><span class="badge prov">'+(t.mcc===""?"Needs an MCC":"All excluded")+'</span><p class="reason">'+(t.mcc===""?"Enter an MCC to check each card’s rules.":"Every card either excludes this MCC or doesn’t qualify. Use whichever card has no downside.")+'</p></div>';
+  }
+  if(r.notes.length){h+='<ul class="notes">'+r.notes.map(function(n){return '<li class="'+(n.i?"info":"")+'">'+n.t+'</li>'}).join("")+'</ul>'}
+  $("result").innerHTML=h;
+  $("logIt").disabled=!r.pick||!(t.amount>0);
+
+  var rows='<thead><tr><th>Card</th><th>Status</th><th>Why</th></tr></thead><tbody>';
+  Object.keys(CARDS).forEach(function(k){
+    var e=r.E[k];
+    rows+='<tr><td><span class="dot" style="--c:'+CARDS[k].c+'"></span>'+CARDS[k].name+'</td><td class="s '+e.s+'">'+e.t+'</td><td>'+e.why+'</td></tr>';
+  });
+  $("elig").innerHTML=rows+'</tbody>';
+  meters();
+}
+function meter(label,val,max,col,suffix){
+  var p=Math.min(100,max?val/max*100:0);
+  return '<div class="meter" style="--accent:'+col+'"><div class="top"><span>'+label+'</span><span>'+suffix+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>';
+}
+function meters(){
+  $("meters").innerHTML=
+    meter("UOB One spend",S.uobSpend,UOB_SPEND,CARDS.uob.c,"S$"+S.uobSpend.toFixed(2)+" of S$"+UOB_SPEND)+
+    meter("UOB One transactions",S.uobTx,UOB_TX,CARDS.uob.c,S.uobTx+" of "+UOB_TX)+
+    meter("Trust Link non-FairPrice spend",S.trustSpend,TRUST_TARGET,CARDS.trustlink.c,"S$"+S.trustSpend.toFixed(2)+" of S$"+TRUST_TARGET);
+  $("uobSpend").value=S.uobSpend;$("uobTx").value=S.uobTx;$("trustSpend").value=S.trustSpend;
+}
+function renderMerchants(){
+  var names=Object.keys(S.merchants);
+  $("mlist").innerHTML=names.map(function(n){return '<option value="'+n.replace(/"/g,"&quot;")+'">'}).join("");
+  $("mtable").innerHTML=names.map(function(n){return '<li><span>'+n.replace(/</g,"&lt;")+' · MCC '+S.merchants[n]+'</span><button type="button" data-n="'+n.replace(/"/g,"&quot;")+'">Remove</button></li>'}).join("");
+  $("mempty").style.display=names.length?"none":"block";
+}
+function toast(m){$("toast").textContent=m;setTimeout(function(){$("toast").textContent=""},3500)}
+
+/* ---------- Events ---------- */
+catSel.addEventListener("change",function(){
+  var c=CATS[catSel.value];
+  $("mcc").value=c.mcc;$("confirmed").checked=false;
+  $("ttype").value=c.type||"purchase";
+  $("mhint").textContent="Saved merchants fill in their MCC automatically.";
+  render();
+});
+$("merchant").addEventListener("input",function(){
+  var n=$("merchant").value.trim();
+  if(S.merchants[n]!==undefined){$("mcc").value=S.merchants[n];$("confirmed").checked=true;$("mhint").textContent="Using the saved MCC for "+n+".";}
+  render();
+});
+["mcc","amount","channel","ccy","ttype","confirmed"].forEach(function(i){$(i).addEventListener("input",render);$(i).addEventListener("change",render)});
+$("saveM").addEventListener("click",function(){
+  var n=$("merchant").value.trim(),m=$("mcc").value.trim();
+  if(!n||!m){toast("Enter a merchant name and an MCC first.");return}
+  S.merchants[n]=parseInt(m,10);$("confirmed").checked=true;save();renderMerchants();render();toast("Saved MCC "+m+" for "+n+".");
+});
+$("mtable").addEventListener("click",function(e){
+  var n=e.target.getAttribute("data-n");if(n){delete S.merchants[n];save();renderMerchants();toast("Removed "+n+".")}
+});
+["uobSpend","uobTx","trustSpend"].forEach(function(i){
+  $(i).addEventListener("input",function(){S[i]=parseFloat($(i).value)||0;save();
+    var s={};render();$(i).value=$(i).value});
+});
+$("logIt").addEventListener("click",function(){
+  if(!last||!last.r.pick)return;
+  var p=last.r.pick,a=last.t.amount;
+  if(p==="uob"){S.uobSpend+=a;S.uobTx+=1;toast("Logged S$"+a.toFixed(2)+" to UOB One.")}
+  else if(p==="trustlink"&&!last.t.cat.fpg){S.trustSpend+=a;toast("Logged S$"+a.toFixed(2)+" to Trust Link’s non-FairPrice target.")}
+  else if(p==="trustlink"){toast("FairPrice spend earns Linkpoints but doesn’t count toward the S$"+TRUST_TARGET+" target.")}
+  else{toast("Nothing to log. "+CARDS[p].name+" has no target tracked here.")}
+  S.uobSpend=Math.round(S.uobSpend*100)/100;S.trustSpend=Math.round(S.trustSpend*100)/100;
+  save();render();
+});
+$("reset").addEventListener("click",function(){S.uobSpend=0;S.uobTx=0;S.trustSpend=0;save();render();toast("Counters reset.")});
+
+/* ---------- Init ---------- */
+$("mcc").value=CATS.fairprice.mcc;
+renderMerchants();render();
+</script>
+</body>
+</html>
